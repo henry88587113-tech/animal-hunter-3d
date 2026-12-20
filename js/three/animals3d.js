@@ -2,7 +2,7 @@
 // · 각 동물 고유 색상 · 모양 · 움직임(숨쉬기 · 깡충 뛰기 · 날갯짓 · 헤엄치기 · 꼬리 흔들기 · 반짝임)
 // · buildAnimal(id) → { group, update(t, dt, state), fly? }
 //   state = { happy: boolean(발견 축하!), target: boolean }
-import { THREE, std, canvasTex } from './engine.js?v=20261220-ah3';
+import { THREE, std, canvasTex } from './engine.js?v=20261220-ah4';
 
 function E(geo, mat, x = 0, y = 0, z = 0, o = {}) {
   const m = new THREE.Mesh(geo, mat);
