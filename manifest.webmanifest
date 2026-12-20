@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "🐾 AI 동물 헌터 3D — 말로 동물 찾기",
+  "short_name": "AI 동물 헌터 3D",
+  "description": "말하면 3D 아바타가 숲속을 걸어가 동물 16종을 찾아 도감에 담아요. 초1·70대 안심 모드 · AI 0.75배속 듣기 · 그림 칩 구제 · 한/영 동시 학습 · 학습 이력.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef8e6",
+  "theme_color": "#2f8f4e",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

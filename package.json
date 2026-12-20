@@ -1,0 +1,10 @@
+{
+  "name": "animal-hunter-3d",
+  "version": "1.0.0",
+  "description": "🐾 AI 동물 헌터 3D — 말하면 3D 아바타가 숲속을 걸어가 동물 16종을 찾는 한/영 도감 학습 게임 (Three.js, 무료 오픈소스)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server 8791"
+  }
+}
