@@ -3,23 +3,23 @@
 // · PC: WASD / 방향키를 꾹 누르면 부드럽게 연속 이동 · 바닥을 눌러도 그곳으로 걸어가요 · 말/자판 명령이면 아바타가 자동으로 찾아가요
 // · 동물 앞에 가까이 가면 하단에 [👆 클릭하세요] 큰 버튼 1개만 쏙 → 누르면 발견/도감 팝업!
 // · [🔊 AI 듣기 0.75배속] · [🎤 따라 말하기] · 2번 실패하면 그림 칩 구제 · 메아리 교정 · 한/영 1버튼 · 천천히 모드
-import { createStage, THREE } from '../three/engine.js?v=20261220-ah1';
-import { createAvatar } from '../three/avatar.js?v=20261220-ah1';
-import { createForest, SPAWN } from '../three/forest3d.js?v=20261220-ah1';
-import { t, tFor, esc } from '../core/i18n.js?v=20261220-ah1';
-import { toast, ICON_X } from '../core/ui.js?v=20261220-ah1';
-import * as sfx from '../core/sfx.js?v=20261220-ah1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261220-ah1';
-import * as store from '../core/store.js?v=20261220-ah1';
-import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261220-ah1';
-import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261220-ah1';
-import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261220-ah1';
-import { header, bindHeader } from './common.js?v=20261220-ah1';
+import { createStage, THREE } from '../three/engine.js?v=20261220-ah2';
+import { createAvatar } from '../three/avatar.js?v=20261220-ah2';
+import { createForest, SPAWN } from '../three/forest3d.js?v=20261220-ah2';
+import { t, tFor, esc } from '../core/i18n.js?v=20261220-ah2';
+import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261220-ah2';
+import * as sfx from '../core/sfx.js?v=20261220-ah2';
+import { speak, stopSpeak } from '../core/tts.js?v=20261220-ah2';
+import * as store from '../core/store.js?v=20261220-ah2';
+import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261220-ah2';
+import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261220-ah2';
+import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261220-ah2';
+import { header, bindHeader } from './common.js?v=20261220-ah2';
 import {
   ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS, POND, matchAnimal, rescueChoices, standPointFor, pathAroundPond, loc,
-} from '../data/animals.js?v=20261220-ah1';
+} from '../data/animals.js?v=20261220-ah2';
 
-const PHASE = { ASK: 'ask', WALK: 'walk', MEET: 'meet', FOUND: 'found' };
+const PHASE = { ASK: 'ask', WALK: 'walk', MEET: 'meet', FOUND: 'found', DONE: 'done' };
 const MOVE_KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
 const WORLD_LIMIT = 24.5;
 
@@ -37,6 +37,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     src: null, rawText: '',
     manualWalking: false,
     playMsAcc: 0,
+    review: false, // [🎲 자유 복습하기]를 누른 뒤에만 true — 그때만 찾은 동물도 다시 출제
   };
 
   // ---------- 화면 뼈대 (3D 화면은 시원하게, 패널은 기본 접힘!) ----------
@@ -78,6 +79,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
         </button>
 
         <div class="found-card hidden" id="found-card"></div>
+        <div class="found-card complete-card hidden" id="complete-card"></div>
       </div>
 
       <section class="control-dock" id="control-dock">
@@ -120,7 +122,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     missionCard: $('#mission-card'), missionPhrase: $('#mission-phrase'), missionHint: $('#mission-hint'),
     missionRound: $('#mission-round'), missionDots: $('#mission-dots'),
     clickHere: $('#click-here'),
-    bubble: $('#play-bubble'), foundCard: $('#found-card'),
+    bubble: $('#play-bubble'), foundCard: $('#found-card'), completeCard: $('#complete-card'),
     rescueBox: $('#rescue-box'), rescueTitle: $('#rescue-title'), rescueSub: $('#rescue-sub'), rescueChips: $('#rescue-chips'),
     btnListen: $('#btn-listen'), btnMic: $('#btn-mic'), cmdInput: $('#cmd-input'), btnSend: $('#btn-send'), btnChips: $('#btn-chips'),
     vmodeHost: $('#vmode-host'),
@@ -179,6 +181,9 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
         b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
         const c = document.createElement('span'); c.className = 't2-confetti'; c.textContent = '✨🎉✨'; b.appendChild(c);
         setTimeout(() => c.remove(), 1800);
+      },
+      clearFound() {
+        ANIMALS.forEach((a) => { const b = tiles[a.id]; if (b) b.classList.remove('found', 'target', 'pop'); });
       },
     };
   }
@@ -241,7 +246,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
       if (!MOVE_KEYS[e.code]) return;
-      if (S.phase === PHASE.FOUND) return;
+      if (S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
       if (document.getElementById('modal-root')?.style.display === 'flex') return;
       pressed.add(e.code);
       e.preventDefault();
@@ -275,7 +280,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     return { x: dx / len, z: dz / len };
   }
   function stepManual(dt, realDt) {
-    if (!avatar || S.phase === PHASE.FOUND) return;
+    if (!avatar || S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
     const dir = keyDir();
     if (dir) {
       if (avatar.isMoving) avatar.cancelWalk();
@@ -305,7 +310,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
 
   // ---------- 바닥을 눌러도 그곳으로 걸어가요 ----------
   function tapToMove(e, raycaster, plane, out) {
-    if (!stage || !avatar || S.phase === PHASE.FOUND) return;
+    if (!stage || !avatar || S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
     const r = el.canvas.getBoundingClientRect();
     const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
     const ny = -((e.clientY - r.top) / r.height) * 2 + 1;
@@ -348,7 +353,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     else if (S.phase === PHASE.MEET && d > 3.8) leaveMeet();
   }
   function enterMeet() {
-    if (S.phase === PHASE.FOUND) return;
+    if (S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
     S.phase = PHASE.MEET;
     if (!S.src) S.src = 'walk';
     setClickHere(true);
@@ -404,6 +409,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     el.hudFound.textContent = t('play.hudFound', { n: store.getFoundCount() });
   }
   function updateNav() {
+    if (S.phase === PHASE.DONE) { el.navText.textContent = tFor(S.lang, 'play.navComplete'); return; }
     const a = ANIMAL_MAP[S.targetId];
     if (!a) { el.navText.textContent = ''; return; }
     // 내비 배지는 '배우는 언어'로 보여 줘요 (한국어 학습 → 한국어 / English 학습 → English)
@@ -415,7 +421,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     const a = ANIMAL_MAP[S.targetId]; if (!a) return;
     el.missionPhrase.textContent = L('phrase', a);
     el.missionHint.textContent = L('hint', a);
-    el.missionRound.textContent = t('play.round', { n: Math.max(1, S.round) });
+    el.missionRound.textContent = S.review ? t('play.reviewOn') : t('play.round', { n: Math.max(1, S.round) });
     el.missionDots.innerHTML = `<span class="md-label">${esc(t('play.hint'))}</span>` +
       [0, 1].map((i) => `<span class="md-dot ${i < S.failCount ? 'used' : ''}">🐾</span>`).join('');
   }
@@ -447,15 +453,22 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     stopSpeak();
     el.foundCard.classList.add('hidden');
     el.foundCard.innerHTML = '';
+    el.completeCard.classList.add('hidden');
+    el.completeCard.innerHTML = '';
     el.rescueBox.classList.add('hidden');
     el.rescueChips.innerHTML = '';
     setBubble('');
     setClickHere(false);
     setMissionOpen(false);
     pressed.clear(); manualActive = false;
-    S.failCount = 0; S.attempts = 0; S.phase = PHASE.ASK; S.src = null; S.rawText = '';
+    S.failCount = 0; S.attempts = 0; S.src = null; S.rawText = '';
+    // 16종 모두 찾았어요 → 사용자가 [🔄 다시 도전하기]·[🎲 자유 복습하기]를 직접 누르기 전에는
+    // 같은 동물을 중복으로 다시 출제하지 않고 완주 축하 팝업만 보여 줘요.
+    if (!S.review && store.isAllFound(ANIMALS)) { showComplete(); return; }
+    const pick = S.review ? store.pickReviewTarget(ANIMALS, S.lastId) : store.pickTarget(ANIMALS, S.lastId);
+    if (!pick) { S.review = false; showComplete(); return; } // 안전장치
+    S.phase = PHASE.ASK;
     S.round += 1;
-    const pick = store.pickTarget(ANIMALS, S.lastId);
     S.targetId = pick.id; S.lastId = pick.id;
     updateMissionUi();
     updateNav();
@@ -466,9 +479,110 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     el.btnMic.classList.remove('listening');
   }
 
+  // ---------- 16/16 완주 축하 · 다시 도전 · 자유 복습 ----------
+  let completeModalOpen = false;
+
+  function completeInnerHtml() {
+    return `
+      <div class="cp-emoji" aria-hidden="true">🏆🎉</div>
+      <div class="fc-kicker">${esc(t('play.completeKicker'))}</div>
+      <h2 class="fc-name">${esc(t('play.completeTitle'))}</h2>
+      <p class="fc-desc">${esc(t('play.completeSub'))}</p>
+      <div class="cp-actions">
+        <button type="button" class="btn btn-hero btn-xl" data-cp="retry">${esc(t('play.retry'))}</button>
+        <button type="button" class="btn btn-white btn-xl" data-cp="review">${esc(t('play.review'))}</button>
+      </div>
+      <div class="fc-note">${esc(t('play.retryNote'))}</div>`;
+  }
+
+  function bindCompleteButtons(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('[data-cp]').forEach((b) => b.addEventListener('click', () => {
+      const act = b.dataset.cp;
+      closeCompletePopup();
+      sfx.sfxTap();
+      if (act === 'retry') startRetry();
+      else if (act === 'review') startReview();
+    }));
+  }
+
+  function renderCompleteCard() {
+    el.completeCard.innerHTML = `
+      <div class="fc-inner cp-inner">
+        ${completeInnerHtml()}
+        <div class="fc-actions"><a class="btn btn-white" href="#/dex">📖 ${esc(t('nav.dex').replace('📖 ', ''))}</a></div>
+      </div>`;
+    el.completeCard.classList.remove('hidden');
+    bindCompleteButtons(el.completeCard);
+  }
+
+  function openCompletePopup() {
+    openModal(`<div class="cp-modal">${completeInnerHtml()}</div>`, { cls: 'complete-modal' });
+    const mr = document.getElementById('modal-root');
+    if (mr) {
+      mr.onclick = null; // 바깥을 잘못 눌러도 꺼지지 않게 — 버튼을 직접 눌러요 (Esc를 누르면 아래 완주 카드가 그대로 보여요)
+      bindCompleteButtons(mr);
+    }
+    completeModalOpen = true;
+  }
+
+  function closeCompletePopup() {
+    if (!completeModalOpen) return;
+    completeModalOpen = false;
+    try { closeModal(); } catch (_) {}
+    renderCompleteCard(); // 팝업을 닫아도(버튼을 누르거나 Esc) 아래에 완주 카드가 남아 선택을 기다려요
+  }
+
+  function showComplete() {
+    S.phase = PHASE.DONE;
+    S.targetId = null;
+    S.listening = false;
+    pressed.clear(); manualActive = false;
+    if (avatar) avatar.stop();
+    setClickHere(false);
+    setControlsEnabled(false);
+    setMissionOpen(false);
+    el.foundCard.classList.add('hidden');
+    el.foundCard.innerHTML = '';
+    el.rescueBox.classList.add('hidden');
+    if (forest) forest.setTarget(null);
+    if (board) board.setTarget(null);
+    updateHud();
+    updateNav();
+    openCompletePopup(); // 먼저 축하 팝업(모달)만 — 닫으면(Esc) 아래에 완주 카드가 나타나요
+    try { sfx.sfxFanfare(); } catch (_) {}
+    speakSafe(tFor(S.lang, 'play.completeSay'), S.lang, { tag: 'complete' });
+  }
+
+  const onCompleteKey = (e) => {
+    if ((e.key === 'Escape' || e.key === 'Esc') && completeModalOpen) closeCompletePopup();
+  };
+  window.addEventListener('keydown', onCompleteKey);
+  cleanups.push(() => window.removeEventListener('keydown', onCompleteKey));
+
+  function startRetry() {
+    S.review = false;
+    S.round = 0;
+    S.lastId = null;
+    el.completeCard.classList.add('hidden');
+    el.completeCard.innerHTML = '';
+    store.resetChallenge(); // 도감(found)만 새로 — 학습 기록(log·totals·daily)은 그대로
+    if (forest) ANIMALS.forEach((a) => forest.setFound(a.id, false));
+    if (board && board.clearFound) board.clearFound();
+    updateHud();
+    toast(t('play.retryToast'), 2000);
+    startRound();
+  }
+
+  function startReview() {
+    S.review = true;
+    startRound();
+    toast(t('play.reviewToast'), 2200);
+  }
+
   // ---------- 1단계: 🔊 AI 듣기 (0.75배속) ----------
   function onListen() {
-    if (S.phase === PHASE.FOUND) return;
+    if (S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
     const a = ANIMAL_MAP[S.targetId]; if (!a) return;
     sfx.sfxTap();
     el.btnListen.classList.remove('pulse'); void el.btnListen.offsetWidth; el.btnListen.classList.add('pulse');
@@ -641,6 +755,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
 
   function renderFoundCard(animal, source) {
     const otherLang = S.lang === 'ko' ? 'en' : 'ko';
+    const allFound = store.isAllFound(ANIMALS);
     const echo = loc(animal, S.lang, 'echo');
     const echoOther = loc(animal, otherLang, 'echo');
     const name = loc(animal, S.lang, 'name');
@@ -662,14 +777,17 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
           </div>
         </div>
         <div class="fc-actions">
-          <button type="button" class="btn btn-hero btn-xl" id="fc-next">${esc(t('play.next'))}</button>
+          <button type="button" class="btn btn-hero btn-xl" id="fc-next">${esc(allFound ? t('play.nextComplete') : t('play.next'))}</button>
           <a class="btn btn-white" href="#/dex">📖 ${esc(t('nav.dex').replace('📖 ', ''))}</a>
         </div>
         <div class="fc-note">${esc(t('play.discovered'))}${source === 'rescue' ? ' · 🖼️ ' + esc(t('play.pickChip').replace('🖼️ ', '')) : ''}${source === 'walk' ? ' · 🚶 ' + esc(t('hist.modeWalk').replace('🚶 ', '')) : ''}</div>
       </div>`;
     el.foundCard.classList.remove('hidden');
     el.foundCard.querySelector('#fc-next')?.addEventListener('click', () => { if (!cleaned) startRound(); });
-    el.foundCard.querySelector('#fc-x')?.addEventListener('click', () => { el.foundCard.classList.add('hidden'); });
+    el.foundCard.querySelector('#fc-x')?.addEventListener('click', () => {
+      el.foundCard.classList.add('hidden');
+      if (allFound) startRound(); // 16/16 완성 — 16번째 카드를 닫으면 바로 완주 축하 팝업
+    });
     el.foundCard.querySelectorAll('.fc-say').forEach((b) => b.addEventListener('click', () => {
       sfx.sfxTap();
       if (b.dataset.say === 'primary') speakSafe(echo, S.lang, { tag: 'echo-again' });
@@ -764,6 +882,9 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     state: () => ({
       targetId: S.targetId, phase: S.phase, failCount: S.failCount, attempts: S.attempts,
       lang: S.lang, slow: S.slow, round: S.round, use2d: S.use2d,
+      review: !!S.review, completeOpen: completeModalOpen,
+      completeCard: !el.completeCard.classList.contains('hidden'),
+      foundCount: store.getFoundCount(),
       rescueOpen: !el.rescueBox.classList.contains('hidden'),
       foundOpen: !el.foundCard.classList.contains('hidden'),
       clickHere: !el.clickHere.classList.contains('hidden'),
@@ -780,6 +901,8 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     mic: (text) => handleUtterance(Array.isArray(text) ? text : [text], 'voice'),
     listen: () => onListen(),
     next: () => startRound(),
+    retry: () => startRetry(),
+    review: () => startReview(),
     clickDiscover: () => discover(),
     pickChip: (id) => onChipPick(id),
     chips: () => [...root.querySelectorAll('#rescue-chips .chip')].map((b) => b.dataset.animal),

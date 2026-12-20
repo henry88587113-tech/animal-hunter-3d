@@ -387,6 +387,18 @@ a.hud-found { text-decoration: none; cursor: pointer; }
 .fc-say b { font-weight: 900; }
 .fc-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
 .fc-note { font-size: 12px; color: #63805a; margin-top: 8px; font-weight: 800; }
+/* ---------- 16/16 완주 축하 팝업 · 카드 ---------- */
+.cp-emoji { font-size: 58px; line-height: 1; margin-bottom: 4px; }
+.cp-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.cp-actions .btn { min-height: 52px; }
+.complete-modal { text-align: center; }
+.complete-modal .fc-name { font-size: 26px; margin-top: 4px; }
+.cp-inner .fc-name { font-size: 26px; }
+@media (max-width: 560px) {
+  .cp-emoji { font-size: 46px; }
+  .cp-actions .btn { flex: 1 1 100%; }
+  .complete-modal .fc-name, .cp-inner .fc-name { font-size: 21px; }
+}
 
 /* 컨트롤 도크 */
 .control-dock { flex: 0 0 auto; background: linear-gradient(180deg, #ffffff, #f1faea); border-top: 3px solid #ffcf5a; padding: 7px 12px 10px; box-shadow: 0 -8px 26px rgba(30, 60, 30, .16); z-index: 12; }

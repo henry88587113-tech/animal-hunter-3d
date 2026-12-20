@@ -1,7 +1,7 @@
 // 🐾 AI 동물 헌터 3D — 0원 영구 저장소 (localStorage)
 // · 도감(found) · 헷갈린 동물(confused) · 오늘 말한 문장 · 누적 놀이 시간 · 최근 기록(log)
 // · 새로고침 · 앱을 껐다 켜도 그대로 남습니다. 서버·로그인·결제 0원.
-import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah1';
+import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah2';
 
 const KEY = 'ah_v1';
 const LANG_KEY = 'ah_learning_lang_v1';
@@ -180,25 +180,63 @@ export function summary(s = loadRecords()) {
   };
 }
 
-/** 다음에 출제할 동물 고르기 — 자주 헷갈린 동물 우선! → 아직 못 만난 동물 → 오래된 동물 */
+/** 아직 못 찾은 동물만 (도감에 없는 동물) */
+export function getUnfoundAnimals(animals = ANIMALS, records = null) {
+  const s = records || loadRecords();
+  return animals.filter((a) => !s.found[a.id]);
+}
+
+/** 16종 모두 찾았는지 (16/16 완성) */
+export function isAllFound(animals = ANIMALS, records = null) {
+  const s = records || loadRecords();
+  return animals.length > 0 && animals.every((a) => !!s.found[a.id]);
+}
+
+/**
+ * 다음에 출제할 동물 고르기
+ * · 아직 못 찾은 동물(!found)이 1마리라도 남아 있으면 → 반드시 그 미발견 동물 중에서만 고른다 (찾은 동물 중복 출제 금지!)
+ * · 자주 헷갈린 동물(confused) 우선 출제도 미발견 동물 안에서만
+ * · 같은 동물 연속 방지 · 살짝 섞기
+ * · 16종 모두 찾았으면 null → 플레이 화면이 완주 축하 팝업을 띄운다 (사용자가 직접 [다시 도전]·[자유 복습]을 누르기 전에는 중복 미션 없음)
+ * @returns {object|null}
+ */
 export function pickTarget(animals = ANIMALS, lastId = null, records = null) {
   const s = records || loadRecords();
-  const now = Date.now();
+  const pool = animals.filter((a) => !s.found[a.id]);
+  if (!pool.length) return null;
   function score(a) {
     let sc = 0;
     const c = s.confused[a.id] || 0;
-    const f = s.found[a.id];
-    if (c > 0) sc += 100 + Math.min(60, c * 12);     // 자주 헷갈린 동물 → 다음 판에 자동 우선 출제
-    if (!f) sc += 60;                                  // 아직 못 만난 동물
-    if (f && f.lastAt) {
-      const mins = (now - new Date(f.lastAt).getTime()) / 60000;
-      sc -= Math.max(0, 25 - Math.min(25, mins));       // 방금 찾은 동물은 잠시 뒤로
-    }
-    if (a.id === lastId) sc -= 45;                      // 같은 동물 연속 방지 (헷갈린 동물은 예외적으로 다시 나올 수 있음)
+    if (c > 0) sc += 100 + Math.min(60, c * 12);     // 자주 헷갈린 동물 → 미발견 동물 안에서 우선 출제
+    if (a.id === lastId) sc -= 45;                      // 같은 동물 연속 방지
     sc += Math.random() * 4;                            // 살짝 섞기
     return sc;
   }
+  return [...pool].sort((a, b) => score(b) - score(a))[0];
+}
+
+/** 자유 복습용 — 사용자가 [🎲 자유 복습하기]를 눌렀을 때만 찾은 동물도 포함해 모두에서 고르기 */
+export function pickReviewTarget(animals = ANIMALS, lastId = null, records = null) {
+  const s = records || loadRecords();
+  if (!animals.length) return null;
+  function score(a) {
+    let sc = Math.random() * 10;
+    const c = s.confused[a.id] || 0;
+    if (c > 0) sc += 40 + Math.min(30, c * 6);         // 헷갈린 동물은 복습에서도 조금 더 자주
+    const f = s.found[a.id];
+    if (f && f.count) sc -= Math.min(18, f.count * 3); // 여러 번 만난 동물은 조금 덜 나오게
+    if (a.id === lastId) sc -= 45;                      // 같은 동물 연속 방지
+    return sc;
+  }
   return [...animals].sort((a, b) => score(b) - score(a))[0];
+}
+
+/** [🔄 다시 도전하기] — 도감(found)만 비워 16종을 1/16부터 다시 모아요. 학습 기록(log·totals·daily·confused)은 그대로 남아요. */
+export function resetChallenge() {
+  const s = loadRecords();
+  s.found = {};
+  saveRecords(s);
+  return s;
 }
 
 // ---------- 관리자 · 선생님 미리보기용 샘플 데이터 (가상의 기록) ----------

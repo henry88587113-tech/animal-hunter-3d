@@ -1,11 +1,11 @@
 // 🐾 AI 동물 헌터 3D — ⚙️ 전용 관리자 · 선생님 미리보기 (샘플 데이터 배지 + 실제 기록 전환 + 엑셀 .xlsx 내보내기)
-import { t, esc } from '../core/i18n.js?v=20261220-ah1';
-import { header, bindHeader, footer } from './common.js?v=20261220-ah1';
-import { openModal, closeModal, toast, ICON_X } from '../core/ui.js?v=20261220-ah1';
-import * as sfx from '../core/sfx.js?v=20261220-ah1';
-import * as store from '../core/store.js?v=20261220-ah1';
-import { exportLearningReport } from '../core/excel.js?v=20261220-ah1';
-import { ANIMAL_MAP, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah1';
+import { t, esc } from '../core/i18n.js?v=20261220-ah2';
+import { header, bindHeader, footer } from './common.js?v=20261220-ah2';
+import { openModal, closeModal, toast, ICON_X } from '../core/ui.js?v=20261220-ah2';
+import * as sfx from '../core/sfx.js?v=20261220-ah2';
+import * as store from '../core/store.js?v=20261220-ah2';
+import { exportLearningReport } from '../core/excel.js?v=20261220-ah2';
+import { ANIMAL_MAP, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah2';
 
 function fmtDur(ms) {
   const s = Math.max(0, Math.round((ms || 0) / 1000));

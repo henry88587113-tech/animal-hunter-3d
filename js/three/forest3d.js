@@ -1,9 +1,9 @@
 // 🐾 AI 동물 헌터 3D — 살아 숨 쉬는 3D 숲 (하늘 그라데이션 · 구름 · 햇살 · 연못 · 흐르는 냇물 · 흔들리는 나무 · 꽃밭 · 나비/꽃잎 파티클)
 // · 모든 것이 코드로 만든 절차적 3D (외부 모델·이미지 파일 0개 → 0원 · 빠른 로딩)
 // · 동물 16종은 animals3d.js 가 만들고, 이 파일이 숲속 실제 좌표·비행·헤엄·발견 축하를 담당합니다.
-import { THREE, canvasTex, std, makeLabelSprite } from './engine.js?v=20261220-ah1';
-import { ANIMALS, ANIMAL_MAP, POND, WORLD_RADIUS } from '../data/animals.js?v=20261220-ah1';
-import { buildAnimal } from './animals3d.js?v=20261220-ah1';
+import { THREE, canvasTex, std, makeLabelSprite } from './engine.js?v=20261220-ah2';
+import { ANIMALS, ANIMAL_MAP, POND, WORLD_RADIUS } from '../data/animals.js?v=20261220-ah2';
+import { buildAnimal } from './animals3d.js?v=20261220-ah2';
 
 export const SPAWN = { x: 0, z: 6 };
 

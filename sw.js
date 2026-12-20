@@ -2,8 +2,8 @@
 // · GitHub Pages 하위 경로(/animal-hunter-3d/)에서도 스코프가 정확히 맞도록 모든 경로를 상대 경로로 씁니다.
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 // · 나머지 요청은 서비스 워커가 가로채지 않습니다 (항상 최신·원래 성능 그대로).
-const VERSION = 'animalhunter3d-v1-2026-12-20-ah1';
-const V = '20261220-ah1';
+const VERSION = 'animalhunter3d-v1-2026-12-20-ah2';
+const V = '20261220-ah2';
 const CORE = [
   './',
   './index.html',
