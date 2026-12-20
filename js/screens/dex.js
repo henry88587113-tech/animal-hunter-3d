@@ -1,10 +1,10 @@
 // 🐾 AI 동물 헌터 3D — 📖 내 동물 도감 (별 3개 카드 · 미발견 회색 카드 · 한/영 예문 듣기 [🔊])
-import { t, esc } from '../core/i18n.js?v=20261220-ah2';
-import { header, bindHeader, openHowTo, footer } from './common.js?v=20261220-ah2';
-import * as sfx from '../core/sfx.js?v=20261220-ah2';
-import { speak } from '../core/tts.js?v=20261220-ah2';
-import * as store from '../core/store.js?v=20261220-ah2';
-import { ANIMALS, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah2';
+import { t, esc } from '../core/i18n.js?v=20261220-ah3';
+import { header, bindHeader, openHowTo, footer } from './common.js?v=20261220-ah3';
+import * as sfx from '../core/sfx.js?v=20261220-ah3';
+import { speak } from '../core/tts.js?v=20261220-ah3';
+import * as store from '../core/store.js?v=20261220-ah3';
+import { ANIMALS, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261220-ah3';
 
 export function mountDex(root, { rerender } = {}) {
   const rec = store.loadRecords();

@@ -1,13 +1,13 @@
 // 🐾 AI 동물 헌터 3D — 앱 라우터 (#/ , #/play, #/play?mode=2d, #/dex, #/history, #/admin)
-import { mountHome } from './screens/home.js?v=20261220-ah2';
-import { mountPlay } from './screens/play.js?v=20261220-ah2';
-import { mountDex } from './screens/dex.js?v=20261220-ah2';
-import { mountHistory } from './screens/history.js?v=20261220-ah2';
-import { mountAdmin } from './screens/admin.js?v=20261220-ah2';
-import { closeModal } from './core/ui.js?v=20261220-ah2';
-import { initPwa } from './core/pwa.js?v=20261220-ah2';
-import { getLang, setLang, LANGS } from './core/i18n.js?v=20261220-ah2';
-import * as store from './core/store.js?v=20261220-ah2';
+import { mountHome } from './screens/home.js?v=20261220-ah3';
+import { mountPlay } from './screens/play.js?v=20261220-ah3';
+import { mountDex } from './screens/dex.js?v=20261220-ah3';
+import { mountHistory } from './screens/history.js?v=20261220-ah3';
+import { mountAdmin } from './screens/admin.js?v=20261220-ah3';
+import { closeModal } from './core/ui.js?v=20261220-ah3';
+import { initPwa } from './core/pwa.js?v=20261220-ah3';
+import { getLang, setLang, LANGS } from './core/i18n.js?v=20261220-ah3';
+import * as store from './core/store.js?v=20261220-ah3';
 
 const root = document.getElementById('app');
 let cleanup = null;
