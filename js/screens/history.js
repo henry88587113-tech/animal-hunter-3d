@@ -1,10 +1,10 @@
 // 🐾 AI 동물 헌터 3D — 📊 학습 이력 (오늘 말한 문장 · 모은 동물 · 자주 헷갈린 동물 · 누적 놀이 시간 · 기록 초기화)
-import { t, esc } from '../core/i18n.js?v=20261221-ctrl1';
-import { header, bindHeader, footer } from './common.js?v=20261221-ctrl1';
-import { openModal, closeModal, toast, ICON_X } from '../core/ui.js?v=20261221-ctrl1';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl1';
-import * as store from '../core/store.js?v=20261221-ctrl1';
-import { ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl1';
+import { t, esc } from '../core/i18n.js?v=20261221-ctrl2';
+import { header, bindHeader, footer } from './common.js?v=20261221-ctrl2';
+import { openModal, closeModal, toast, ICON_X } from '../core/ui.js?v=20261221-ctrl2';
+import * as sfx from '../core/sfx.js?v=20261221-ctrl2';
+import * as store from '../core/store.js?v=20261221-ctrl2';
+import { ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl2';
 
 function fmtDur(ms) {
   const s = Math.max(0, Math.round((ms || 0) / 1000));

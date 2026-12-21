@@ -1,7 +1,7 @@
 // 🐾 AI 동물 헌터 3D — 전용 관리자 · 선생님 엑셀(.xlsx) 내보내기 (SheetJS 로컬 번들)
 import {
   loadRecords, summary, deviceLearnerRow, sampleLearners, animalBreakdown, ANIMAL_MAP, TOTAL_ANIMALS,
-} from './store.js?v=20261221-ctrl1';
+} from './store.js?v=20261221-ctrl2';
 
 function fmtDur(ms) {
   const s = Math.max(0, Math.round((ms || 0) / 1000));

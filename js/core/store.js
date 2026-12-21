@@ -1,7 +1,7 @@
 // 🐾 AI 동물 헌터 3D — 0원 영구 저장소 (localStorage)
 // · 도감(found) · 헷갈린 동물(confused) · 오늘 말한 문장 · 누적 놀이 시간 · 최근 기록(log)
 // · 새로고침 · 앱을 껐다 켜도 그대로 남습니다. 서버·로그인·결제 0원.
-import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl1';
+import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl2';
 
 const KEY = 'ah_v1';
 const LANG_KEY = 'ah_learning_lang_v1';
