@@ -82,7 +82,7 @@ export const DICT = {
   'play.labelKey': ['⌨️ 자판으로 움직이기', '⌨️ Move by keyboard', '⌨️ キーボードで動かす', '⌨️ 用键盘移动', '⌨️ Điều khiển bằng bàn phím', '⌨️ Gerak dengan keyboard', '⌨️ Mover con teclado'],
   'play.slowOn': ['🐢 천천히 모드 ON', '🐢 Slow mode ON', '🐢 ゆっくりモード ON', '🐢 慢速模式 开', '🐢 Chế độ chậm BẬT', '🐢 Mode pelan AKTIF', '🐢 Modo lento ACTIVADO'],
   'play.slowOff': ['⚡ 천천히 모드 OFF', '⚡ Slow mode OFF', '⚡ ゆっくりモード OFF', '⚡ 慢速模式 关', '⚡ Chế độ chậm TẮT', '⚡ Mode pelan MATI', '⚡ Modo lento DESACTIVADO'],
-  'play.langKo': ['🇰🇷 한국어', '🇰🇷 한국어', '🇰🇷 韓国語', '🇰🇷 韩语', '🇰🇷 Tiếng Hàn', '🇰🇷 Bahasa Korea', '🇰🇷 Coreano'],
+  'play.langKo': ['🇰🇷 한국어', '🇰🇷 Korean', '🇰🇷 韓国語', '🇰🇷 韩语', '🇰🇷 Tiếng Hàn', '🇰🇷 Bahasa Korea', '🇰🇷 Coreano'],
   'play.langEn': ['🇺🇸 English', '🇺🇸 English', '🇺🇸 English', '🇺🇸 English', '🇺🇸 English', '🇺🇸 English', '🇺🇸 English'],
   'play.tryAgain': ['잘 들었어요! 다시 한 번 말해 볼까요?', 'I heard you! Shall we try once more?', '聞こえたよ！もう一度言ってみようか？', '听到了！再说一次好吗？', 'Nghe rõ rồi! Thử lại một lần nữa nhé?', 'Kedengaran! Coba sekali lagi, ya?', '¡Te escuché! ¿Probamos una vez más?'],
   'play.sayAgain': ['다시 한 번 말해 봐요: {phrase}', 'Try again: {phrase}', 'もう一度言ってみよう：{phrase}', '再说一次：{phrase}', 'Nói lại nào: {phrase}', 'Coba lagi: {phrase}', 'Inténtalo otra vez: {phrase}'],
@@ -265,4 +265,9 @@ export const DICT = {
   'pwa.des2d': ['메뉴에서 <b>저장 및 공유 → 앱으로 설치</b>를 선택해도 돼요.', 'You can also choose <b>Save and share → Install as app</b> in the menu.', 'メニューから<b>保存と共有 → アプリとしてインストール</b>でもOKです。', '也可以在菜单中选择<b>保存并分享 → 安装为应用</b>。', 'Cũng có thể chọn <b>Lưu và chia sẻ → Cài đặt dưới dạng ứng dụng</b> trong menu.', 'Bisa juga pilih <b>Simpan dan bagikan → Pasang sebagai aplikasi</b> di menu.', 'También puedes elegir <b>Guardar y compartir → Instalar como app</b> en el menú.'],
   'pwa.des3t': ['3. 설치 누르기', '3. Click Install', '3. インストールを押す', '3. 点安装', '3. Nhấn Cài đặt', '3. Klik Pasang', '3. Haz clic en Instalar'],
   'pwa.des3d': ['<b>설치</b>를 누르면 바탕화면·시작 메뉴에 앱이 생겨요!', 'Click <b>Install</b> and the app appears on your desktop and start menu!', '<b>インストール</b>を押すとデスクトップ・スタートメニューにアプリができます！', '点<b>安装</b>，桌面和开始菜单就会出现应用！', 'Nhấn <b>Cài đặt</b> là ứng dụng hiện trên màn hình chính và menu Start!', 'Klik <b>Pasang</b> dan aplikasi muncul di desktop serta menu Start!', '¡Haz clic en <b>Instalar</b> y la app aparecerá en el escritorio y el menú de inicio!'],
+  // ---------- 20261221-ctrl1: 오른쪽 시선 회전 필 ◀ 🔄 ▶ ----------
+  'cam.group': ['시선 360도 회전', 'Turn view 360°', '視点を360度回す', '视角360度旋转', 'Xoay góc nhìn 360°', 'Putar pandangan 360°', 'Girar vista 360°'],
+  'cam.left': ['왼쪽으로 시선 돌리기', 'Turn view left', '視点を左へ回す', '向左转动视角', 'Xoay góc nhìn sang trái', 'Putar pandangan ke kiri', 'Girar vista a la izquierda'],
+  'cam.right': ['오른쪽으로 시선 돌리기', 'Turn view right', '視点を右へ回す', '向右转动视角', 'Xoay góc nhìn sang phải', 'Putar pandangan ke kanan', 'Girar vista a la derecha'],
+  'cam.reset': ['시선 초기화', 'Reset view', '視点をリセット', '重置视角', 'Đặt lại góc nhìn', 'Atur ulang pandangan', 'Restablecer vista'],
 };

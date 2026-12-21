@@ -3,21 +3,21 @@
 // · PC: WASD / 방향키를 꾹 누르면 부드럽게 연속 이동 · 바닥을 눌러도 그곳으로 걸어가요 · 말/자판 명령이면 아바타가 자동으로 찾아가요
 // · 동물 앞에 가까이 가면 하단에 [👆 클릭하세요] 큰 버튼 1개만 쏙 → 누르면 발견/도감 팝업!
 // · [🔊 AI 듣기 0.75배속] · [🎤 따라 말하기] · 2번 실패하면 그림 칩 구제 · 메아리 교정 · 한/영 1버튼 · 천천히 모드
-import { createStage, THREE } from '../three/engine.js?v=20261220-ah4';
-import { createAvatar } from '../three/avatar.js?v=20261220-ah4';
-import { createForest, SPAWN } from '../three/forest3d.js?v=20261220-ah4';
-import { t, tFor, esc } from '../core/i18n.js?v=20261220-ah4';
-import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261220-ah4';
-import * as sfx from '../core/sfx.js?v=20261220-ah4';
-import { speak, stopSpeak } from '../core/tts.js?v=20261220-ah4';
-import * as store from '../core/store.js?v=20261220-ah4';
-import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261220-ah4';
-import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261220-ah4';
-import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261220-ah4';
-import { header, bindHeader } from './common.js?v=20261220-ah4';
+import { createStage, THREE } from '../three/engine.js?v=20261221-ctrl1';
+import { createAvatar } from '../three/avatar.js?v=20261221-ctrl1';
+import { createForest, SPAWN } from '../three/forest3d.js?v=20261221-ctrl1';
+import { t, tFor, esc } from '../core/i18n.js?v=20261221-ctrl1';
+import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261221-ctrl1';
+import * as sfx from '../core/sfx.js?v=20261221-ctrl1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl1';
+import * as store from '../core/store.js?v=20261221-ctrl1';
+import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261221-ctrl1';
+import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261221-ctrl1';
+import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261221-ctrl1';
+import { header, bindHeader } from './common.js?v=20261221-ctrl1';
 import {
   ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS, POND, matchAnimal, rescueChoices, standPointFor, pathAroundPond, loc,
-} from '../data/animals.js?v=20261220-ah4';
+} from '../data/animals.js?v=20261221-ctrl1';
 
 const PHASE = { ASK: 'ask', WALK: 'walk', MEET: 'meet', FOUND: 'found', DONE: 'done' };
 const MOVE_KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
@@ -80,6 +80,12 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
 
         <div class="found-card hidden" id="found-card"></div>
         <div class="found-card complete-card hidden" id="complete-card"></div>
+
+        <div class="cam-ctl" id="pg-camctl" role="group" aria-label="${esc(t('cam.group'))}">
+          <button type="button" class="cam-btn" data-cam="left" aria-label="${esc(t('cam.left'))}" title="${esc(t('cam.left'))}">◀</button>
+          <button type="button" class="cam-btn cam-reset" data-cam="reset" aria-label="${esc(t('cam.reset'))}" title="${esc(t('cam.reset'))}">🔄</button>
+          <button type="button" class="cam-btn" data-cam="right" aria-label="${esc(t('cam.right'))}" title="${esc(t('cam.right'))}">▶</button>
+        </div>
       </div>
 
       <section class="control-dock" id="control-dock">
@@ -211,6 +217,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     stage.scene.add(avatar.root);
     forest.setAvatar(avatar);
     stage.addUpdate((dt, t, realDt) => {
+      if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.3, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; camYawAdd(d); rotHold.applied += Math.abs(d); }
       stepManual(dt, realDt);
       avatar.update(dt, t, realDt);
       checkProximity();
@@ -223,21 +230,23 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const hit = new THREE.Vector3();
     canvas.addEventListener('pointerdown', (e) => {
-      drag = { x: e.clientX, y: e.clientY, yaw: forest.cam.yaw, moved: 0 };
+      if (drag) return; // 20261221-ctrl1: 이미 시점을 돌리는 손가락이 있으면 다른 손가락은 무시 (멀티터치 안전)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: forest.cam.yaw, moved: 0 };
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x;
       drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(e.clientY - drag.y));
       if (drag.moved > 5) forest.cam.yaw = drag.yaw - dx * 0.006;
     });
     const endDrag = (e) => {
-      if (drag && drag.moved < 6 && e && e.type === 'pointerup') tapToMove(e, raycaster, groundPlane, hit);
+      if (!drag || (e && e.pointerId != null && e.pointerId !== drag.id)) return;
+      if (drag.moved < 6 && e && e.type === 'pointerup') tapToMove(e, raycaster, groundPlane, hit);
       drag = null;
     };
     canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', () => { drag = null; });
+    canvas.addEventListener('pointercancel', (e) => { if (!drag || e.pointerId === drag.id) drag = null; });
     canvas.addEventListener('wheel', (e) => { forest.cam.dist = Math.max(6.5, Math.min(15, forest.cam.dist + Math.sign(e.deltaY) * 0.8)); }, { passive: true });
     cleanups.push(() => { try { stage.dispose(); } catch (_) {} });
 
@@ -842,6 +851,43 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
   });
   root.querySelectorAll('.ll-btn').forEach((b) => b.addEventListener('click', () => setLearningLang(b.dataset.learn)));
   el.slowToggle.addEventListener('click', toggleSlow);
+
+  // ---------- 오른쪽 시선 회전 필(◀ 🔄 ▶) — 톡(≈30°) · 꾹(연속) · 🔄 정면 복귀 (20261221-ctrl1) ----------
+  const ROT_SPEED = 2.1, ROT_TAP_STEP = 0.52;
+  let rotHold = null;
+  const camCtl = root.querySelector('#pg-camctl');
+  function camObj() { return forest ? forest.cam : null; }
+  function camYawAdd(d) { const c = camObj(); if (c) c.yaw += d; }
+  function endRotHold(e) {
+    if (!rotHold) return;
+    if (e && e.pointerId != null && rotHold.id != null && e.pointerId !== rotHold.id) return;
+    const { btn, applied, dir } = rotHold;
+    rotHold = null; btn.classList.remove('active');
+    if (applied < ROT_TAP_STEP) camYawAdd(dir * (ROT_TAP_STEP - applied));
+  }
+  camCtl?.querySelectorAll('.cam-btn').forEach((btn) => {
+    const kind = btn.dataset.cam;
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (kind === 'reset') {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); try { btn.blur(); } catch (_) {}
+        camYawAdd(-(camObj() ? camObj().yaw || 0 : 0));
+      });
+      return;
+    }
+    const dir = kind === 'left' ? 1 : -1; // ◀ = 시점 왼쪽 · ▶ = 시점 오른쪽
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button != null && e.button > 0) return;
+      e.preventDefault();
+      try { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); } catch (_) {}
+      if (rotHold && rotHold.btn) rotHold.btn.classList.remove('active');
+      rotHold = { dir, id: e.pointerId, btn, applied: 0 };
+      btn.classList.add('active');
+    });
+    btn.addEventListener('pointerup', endRotHold);
+    btn.addEventListener('pointercancel', endRotHold);
+    btn.addEventListener('lostpointercapture', endRotHold);
+  });
 
   // 공통 2모드 토글 [🎤 말로 움직이기 | ⌨️ 자판으로 움직이기]
   const modeToggle = mountModeToggle(el.vmodeHost, {
