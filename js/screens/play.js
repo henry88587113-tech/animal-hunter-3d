@@ -3,21 +3,21 @@
 // · PC: WASD / 방향키를 꾹 누르면 부드럽게 연속 이동 · 바닥을 눌러도 그곳으로 걸어가요 · 말/자판 명령이면 아바타가 자동으로 찾아가요
 // · 동물 앞에 가까이 가면 하단에 [👆 클릭하세요] 큰 버튼 1개만 쏙 → 누르면 발견/도감 팝업!
 // · [🔊 AI 듣기 0.75배속] · [🎤 따라 말하기] · 2번 실패하면 그림 칩 구제 · 메아리 교정 · 한/영 1버튼 · 천천히 모드
-import { createStage, THREE } from '../three/engine.js?v=20261221-ctrl2';
-import { createAvatar } from '../three/avatar.js?v=20261221-ctrl2';
-import { createForest, SPAWN } from '../three/forest3d.js?v=20261221-ctrl2';
-import { t, tFor, esc } from '../core/i18n.js?v=20261221-ctrl2';
-import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261221-ctrl2';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl2';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl2';
-import * as store from '../core/store.js?v=20261221-ctrl2';
-import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261221-ctrl2';
-import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261221-ctrl2';
-import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261221-ctrl2';
-import { header, bindHeader } from './common.js?v=20261221-ctrl2';
+import { createStage, THREE } from '../three/engine.js?v=20261221-ctrl4';
+import { createAvatar } from '../three/avatar.js?v=20261221-ctrl4';
+import { createForest, SPAWN } from '../three/forest3d.js?v=20261221-ctrl4';
+import { t, tFor, esc } from '../core/i18n.js?v=20261221-ctrl4';
+import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261221-ctrl4';
+import * as sfx from '../core/sfx.js?v=20261221-ctrl4';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl4';
+import * as store from '../core/store.js?v=20261221-ctrl4';
+import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261221-ctrl4';
+import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261221-ctrl4';
+import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261221-ctrl4';
+import { header, bindHeader } from './common.js?v=20261221-ctrl4';
 import {
   ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS, POND, matchAnimal, rescueChoices, standPointFor, pathAroundPond, loc,
-} from '../data/animals.js?v=20261221-ctrl2';
+} from '../data/animals.js?v=20261221-ctrl4';
 
 const PHASE = { ASK: 'ask', WALK: 'walk', MEET: 'meet', FOUND: 'found', DONE: 'done' };
 const MOVE_KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
@@ -217,7 +217,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     stage.scene.add(avatar.root);
     forest.setAvatar(avatar);
     stage.addUpdate((dt, t, realDt) => {
-      if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.3, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; camYawAdd(d); rotHold.applied += Math.abs(d); }
+      if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.12, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; camYawAdd(d); rotHold.applied += Math.abs(d); }
       stepManual(dt, realDt);
       avatar.update(dt, t, realDt);
       checkProximity();
