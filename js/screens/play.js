@@ -3,21 +3,21 @@
 // · PC: WASD / 방향키를 꾹 누르면 부드럽게 연속 이동 · 바닥을 눌러도 그곳으로 걸어가요 · 말/자판 명령이면 아바타가 자동으로 찾아가요
 // · 동물 앞에 가까이 가면 하단에 [👆 클릭하세요] 큰 버튼 1개만 쏙 → 누르면 발견/도감 팝업!
 // · [🔊 AI 듣기 0.75배속] · [🎤 따라 말하기] · 2번 실패하면 그림 칩 구제 · 메아리 교정 · 한/영 1버튼 · 천천히 모드
-import { createStage, THREE } from '../three/engine.js?v=20261221-ctrl4';
-import { createAvatar } from '../three/avatar.js?v=20261221-ctrl4';
-import { createForest, SPAWN } from '../three/forest3d.js?v=20261221-ctrl4';
-import { t, tFor, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261221-ctrl4';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl4';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl4';
-import * as store from '../core/store.js?v=20261221-ctrl4';
-import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261221-ctrl4';
-import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261221-ctrl4';
-import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261221-ctrl4';
-import { header, bindHeader } from './common.js?v=20261221-ctrl4';
+import { createStage, THREE } from '../three/engine.js?v=20261221-muse1';
+import { createAvatar } from '../three/avatar.js?v=20261221-muse1';
+import { createForest, SPAWN } from '../three/forest3d.js?v=20261221-muse1';
+import { t, tFor, esc } from '../core/i18n.js?v=20261221-muse1';
+import { toast, ICON_X, openModal, closeModal } from '../core/ui.js?v=20261221-muse1';
+import * as sfx from '../core/sfx.js?v=20261221-muse1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-muse1';
+import * as store from '../core/store.js?v=20261221-muse1';
+import { speechSupported, createRecognizer, SPEECH_LANG } from '../core/voice.js?v=20261221-muse1';
+import { mountModeToggle, getControlMode } from '../core/control-mode.js?v=20261221-muse1';
+import { reportWebGLError, showWebGLFallback, isWebGLError } from '../core/webgl-fallback.js?v=20261221-muse1';
+import { header, bindHeader } from './common.js?v=20261221-muse1';
 import {
   ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS, POND, matchAnimal, rescueChoices, standPointFor, pathAroundPond, loc,
-} from '../data/animals.js?v=20261221-ctrl4';
+} from '../data/animals.js?v=20261221-muse1';
 
 const PHASE = { ASK: 'ask', WALK: 'walk', MEET: 'meet', FOUND: 'found', DONE: 'done' };
 const MOVE_KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
@@ -86,6 +86,14 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
           <button type="button" class="cam-btn cam-reset" data-cam="reset" aria-label="${esc(t('cam.reset'))}" title="${esc(t('cam.reset'))}">🔄</button>
           <button type="button" class="cam-btn" data-cam="right" aria-label="${esc(t('cam.right'))}" title="${esc(t('cam.right'))}">▶</button>
         </div>
+
+        <div class="kbd-pad" id="ah-kbdpad" role="group" aria-label="move pad">
+          <button type="button" class="kp-btn kp-up" data-kdir="up" aria-label="up">▲</button>
+          <button type="button" class="kp-btn kp-left" data-kdir="left" aria-label="left">◀</button>
+          <span class="kp-mid" aria-hidden="true">${esc(t('play.movePad'))}</span>
+          <button type="button" class="kp-btn kp-right" data-kdir="right" aria-label="right">▶</button>
+          <button type="button" class="kp-btn kp-down" data-kdir="down" aria-label="down">▼</button>
+        </div>
       </div>
 
       <section class="control-dock" id="control-dock">
@@ -115,6 +123,13 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
               <button id="btn-send" class="btn btn-green" type="button">${esc(t('play.send'))}</button>
             </div>
           </div>
+          <div class="voice-alt" id="voice-alt">
+            <button type="button" class="voice-alt-toggle" id="voice-alt-toggle" aria-expanded="false">${esc(t('play.textAlt'))}</button>
+            <div class="voice-alt-row hidden" id="voice-alt-row">
+              <input id="cmd-input-alt" type="text" autocomplete="off" enterkeyhint="send" placeholder="${esc(t('play.typePh'))}" aria-label="${esc(t('play.typePh'))}">
+              <button id="btn-send-alt" class="btn btn-green" type="button">${esc(t('play.send'))}</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -132,13 +147,16 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     rescueBox: $('#rescue-box'), rescueTitle: $('#rescue-title'), rescueSub: $('#rescue-sub'), rescueChips: $('#rescue-chips'),
     btnListen: $('#btn-listen'), btnMic: $('#btn-mic'), cmdInput: $('#cmd-input'), btnSend: $('#btn-send'), btnChips: $('#btn-chips'),
     vmodeHost: $('#vmode-host'),
+    kbdPad: $('#ah-kbdpad'), voiceAlt: $('#voice-alt'), voiceAltToggle: $('#voice-alt-toggle'), voiceAltRow: $('#voice-alt-row'), cmdInputAlt: $('#cmd-input-alt'), btnSendAlt: $('#btn-send-alt'),
   };
 
   // ---------- 3D 스테이지 (또는 2D 그림판) ----------
   let stage = null; let forest = null; let avatar = null;
   let board = null; // 2D 보드 핸들
   const pressed = new Set();
+  const inputDir = { x: 0, y: 0, active: false };
   let manualActive = false;
+  let av2d = { x: SPAWN.x, z: SPAWN.z };
 
   function mount2DBoard() {
     el.board2d.classList.remove('hidden');
@@ -178,9 +196,11 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
           const p = toPos(animal.spot.x, animal.spot.z);
           av.classList.add('walking');
           av.style.left = p.left + '%'; av.style.top = p.top + '%';
+          av2d = { x: animal.spot.x, z: animal.spot.z };
           setTimeout(() => { av.classList.remove('walking'); resolve(); }, 950);
         });
       },
+      avatarPos: () => ({ ...av2d }),
       markFound(id) {
         const b = tiles[id]; if (!b) return;
         b.classList.add('found'); b.classList.remove('target');
@@ -273,13 +293,14 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     return true;
   }
 
-  // ---------- 키보드 연속 이동 ----------
+  // ---------- 키보드 · D팩 연속 이동 ----------
   function keyDir() {
     let mx = 0; let mz = 0;
     pressed.forEach((code) => {
       const k = MOVE_KEYS[code];
       if (k === 'up') mz += 1; else if (k === 'down') mz -= 1; else if (k === 'right') mx += 1; else if (k === 'left') mx -= 1;
     });
+    if (inputDir.active) { mx += inputDir.x; mz += inputDir.y; }
     if (!mx && !mz) return null;
     const yaw = forest.cam.yaw;
     const fx = -Math.sin(yaw); const fz = -Math.cos(yaw); // 카메라가 보는 앞쪽
@@ -415,16 +436,16 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     });
   }
   function updateHud() {
-    el.hudFound.textContent = t('play.hudFound', { n: store.getFoundCount() });
+    el.hudFound.textContent = t('play.hudFound', { n: store.getFoundCount(), t: TOTAL_ANIMALS });
   }
   function updateNav() {
-    if (S.phase === PHASE.DONE) { el.navText.textContent = tFor(S.lang, 'play.navComplete'); return; }
+    if (S.phase === PHASE.DONE) { el.navText.textContent = t('play.navComplete'); return; }
     const a = ANIMAL_MAP[S.targetId];
     if (!a) { el.navText.textContent = ''; return; }
-    // 내비 배지는 '배우는 언어'로 보여 줘요 (한국어 학습 → 한국어 / English 학습 → English)
-    if (S.phase === PHASE.MEET) el.navText.textContent = tFor(S.lang, 'play.navArrived');
-    else if (S.phase === PHASE.FOUND) el.navText.textContent = tFor(S.lang, 'play.navFound', { name: loc(a, S.lang, 'name') });
-    else el.navText.textContent = tFor(S.lang, 'play.navGo', { name: loc(a, S.lang, 'name') });
+    // 안내 문구는 UI 언어로, 동물 이름(학습 내용)은 배우는 언어로 보여 줘요.
+    if (S.phase === PHASE.MEET) el.navText.textContent = t('play.navArrived');
+    else if (S.phase === PHASE.FOUND) el.navText.textContent = t('play.navFound', { name: loc(a, S.lang, 'name') });
+    else el.navText.textContent = t('play.navGo', { name: loc(a, S.lang, 'name') });
   }
   function updateMissionUi() {
     const a = ANIMAL_MAP[S.targetId]; if (!a) return;
@@ -469,8 +490,8 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     setBubble('');
     setClickHere(false);
     setMissionOpen(false);
-    pressed.clear(); manualActive = false;
-    S.failCount = 0; S.attempts = 0; S.src = null; S.rawText = '';
+    pressed.clear(); manualActive = false; releasePad();
+    S.failCount = 0; S.attempts = 0; S.src = null; S.rawText = ''; S.lastStars = 0;
     // 16종 모두 찾았어요 → 사용자가 [🔄 다시 도전하기]·[🎲 자유 복습하기]를 직접 누르기 전에는
     // 같은 동물을 중복으로 다시 출제하지 않고 완주 축하 팝업만 보여 줘요.
     if (!S.review && store.isAllFound(ANIMALS)) { showComplete(); return; }
@@ -736,15 +757,33 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
   }
 
   function discover() {
-    if (S.phase !== PHASE.MEET && S.phase !== PHASE.WALK) return;
+    // 실제로 동물 앞에 도착해서 [👆 클릭하세요]를 눌렀을 때만 발견! (걸어가는 중·동물이 안 보이는 먼 거리에서는 발견되지 않아요)
+    if (S.phase !== PHASE.MEET) return;
     const animal = ANIMAL_MAP[S.targetId];
     if (!animal) return;
+    let near = false;
+    if (S.use2d && board) {
+      const av = board.avatarPos ? board.avatarPos() : null;
+      near = !!av && Math.hypot(av.x - animal.spot.x, av.z - animal.spot.z) < 4.2;
+    } else if (avatar) {
+      const stand = standPointFor(animal, { x: avatar.position.x, z: avatar.position.z });
+      near = Math.hypot(avatar.position.x - stand.x, avatar.position.z - stand.z) < 4.0;
+    }
+    if (!near) { leaveMeet(); return; }
     S.phase = PHASE.FOUND;
     setClickHere(false);
+    setMissionOpen(false);
+    el.rescueBox.classList.add('hidden');
     setControlsEnabled(false);
+    try { if (recog && recog.abort) recog.abort(); } catch (_) {}
+    S.listening = false; el.btnMic.classList.remove('listening');
     const tries = Math.max(1, S.attempts || 1);
     const source = S.src || 'walk';
-    store.recordFind({ animalId: animal.id, lang: S.lang, source, text: S.rawText, tries });
+    // 별: 한 번에 말해서 찾으면 3개 · 두 번째에 맞히면 2개 · 그림 칩 구제/직접 걸어가기는 1~2개
+    let stars = 1;
+    if (source === 'voice' || source === 'key') stars = tries <= 1 ? 3 : tries === 2 ? 2 : 1;
+    else if (source === 'walk') stars = 2;
+    store.recordFind({ animalId: animal.id, lang: S.lang, source, text: S.rawText, tries, stars });
     sfx.sfxFanfare();
     setTimeout(() => { if (!cleaned) sfx.sfxSparkle(); }, 220);
     if (forest) {
@@ -757,12 +796,13 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     updateHud();
     updateNav();
     setBubble('');
-    renderFoundCard(animal, source);
+    renderFoundCard(animal, source, stars);
     const echo = loc(animal, S.lang, 'echo');
     speakSafe(echo, S.lang, { tag: 'echo' });
   }
 
-  function renderFoundCard(animal, source) {
+  function renderFoundCard(animal, source, stars = 3) {
+    const starStr = '⭐'.repeat(Math.max(1, Math.min(3, stars))) + '☆'.repeat(3 - Math.max(1, Math.min(3, stars)));
     const otherLang = S.lang === 'ko' ? 'en' : 'ko';
     const allFound = store.isAllFound(ANIMALS);
     const echo = loc(animal, S.lang, 'echo');
@@ -774,7 +814,7 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
       <div class="fc-inner" style="--c:${animal.color};--a:${animal.accent}">
         <button type="button" class="fc-x" id="fc-x" aria-label="${esc(t('common.close'))}">${ICON_X}</button>
         <div class="fc-emoji" aria-hidden="true">${animal.emoji}</div>
-        <div class="fc-kicker">🎉 ${esc(t('play.foundTitle'))} <span class="fc-stars">⭐⭐⭐</span></div>
+        <div class="fc-kicker">🎉 ${esc(t('play.foundTitle'))} <span class="fc-stars" aria-label="${esc(t('dex.starsAria', { n: stars }))}">${starStr}</span></div>
         <h2 class="fc-name">${esc(name)} <small>${esc(nameOther)}</small></h2>
         <p class="fc-desc">${esc(desc)}</p>
         <div class="fc-echo">
@@ -820,12 +860,12 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
       });
     }
     if (S.phase === PHASE.FOUND && S.targetId) {
-      renderFoundCard(ANIMAL_MAP[S.targetId], S.src || 'walk');
+      renderFoundCard(ANIMAL_MAP[S.targetId], S.src || 'walk', S.lastStars || 3);
       speakSafe(L('echo'), S.lang, { tag: 'echo-lang' });
     } else if (S.phase === PHASE.ASK || S.phase === PHASE.MEET) {
       speakSafe(L('phrase'), S.lang, { tag: 'mission-lang' });
     }
-    toast(S.lang === 'en' ? '🇺🇸 English learning mode' : '🇰🇷 한국어 학습 모드', 1600);
+    toast(S.lang === 'en' ? t('toast.learnEn') : t('toast.learnKo'), 1600);
   }
   function toggleSlow() {
     S.slow = store.setSlowMode(!S.slow);
@@ -849,6 +889,47 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     sfx.sfxTap();
     if (el.rescueBox.classList.contains('hidden')) showRescue(); else el.rescueBox.classList.add('hidden');
   });
+  // 음성 모드에서도 자판 입력 대안을 열 수 있게 (접근성·마이크 안 되는 환경)
+  const submitAlt = () => {
+    const v = (el.cmdInputAlt && el.cmdInputAlt.value || '').trim();
+    if (!v) { try { el.cmdInputAlt.focus(); } catch (_) {} return; }
+    el.cmdInputAlt.value = '';
+    handleUtterance([v], 'key');
+  };
+  el.voiceAltToggle?.addEventListener('click', () => {
+    sfx.sfxTap();
+    const open = el.voiceAltRow.classList.toggle('hidden') === false;
+    el.voiceAltToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setTimeout(() => { try { el.cmdInputAlt.focus(); } catch (_) {} }, 50);
+  });
+  el.btnSendAlt?.addEventListener('click', submitAlt);
+  el.cmdInputAlt?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitAlt(); } });
+
+  // ---------- 데스크톱·모바일 D패드 (누르고 있으면 계속 이동 · 톡 누르면 한 걸음) ----------
+  const KDIR = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+  let padHold = null;
+  function releasePad() { inputDir.active = false; inputDir.x = 0; inputDir.y = 0; padHold = null; root.querySelectorAll('.kp-btn.active').forEach((b) => b.classList.remove('active')); }
+  root.querySelectorAll('.kp-btn').forEach((btn) => {
+    const dir = btn.dataset.kdir;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (S.phase === PHASE.FOUND || S.phase === PHASE.DONE) return;
+      if (S.use2d) return;
+      const v = KDIR[dir]; if (!v) return;
+      if (avatar && avatar.isMoving) avatar.cancelWalk();
+      if (S.phase === PHASE.WALK) { S.phase = PHASE.ASK; setClickHere(false); updateNav(); }
+      inputDir.x = v[0]; inputDir.y = v[1]; inputDir.active = true;
+      padHold = { dir, t: performance.now() };
+      btn.classList.add('active');
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    const end = () => { btn.classList.remove('active'); if (padHold && padHold.dir === dir) releasePad(); };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('pointerleave', () => { if (padHold && padHold.dir === dir) releasePad(); });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  if (S.use2d) root.querySelector('.play-page')?.classList.add('is-2d');
   root.querySelectorAll('.ll-btn').forEach((b) => b.addEventListener('click', () => setLearningLang(b.dataset.learn)));
   el.slowToggle.addEventListener('click', toggleSlow);
 
@@ -940,6 +1021,10 @@ export function mountPlay(root, { query = {}, rerender } = {}) {
     avatar: () => (avatar ? { x: +avatar.position.x.toFixed(2), y: +avatar.position.y.toFixed(2), z: +avatar.position.z.toFixed(2), anim: avatar.animName, moving: avatar.isMoving } : null),
     forest: () => forest,
     stage: () => stage, THREE,
+    terrainAt: (x, z) => (forest && forest.terrainAt ? forest.terrainAt(x, z) : 0),
+    cameraInfo: () => (forest && forest.cameraInfo ? forest.cameraInfo() : null),
+    setYaw: (y) => { if (forest && forest.cam) forest.cam.yaw = Number(y) || 0; },
+    teleport: (x, z) => { if (avatar) { avatar.cancelWalk(); avatar.position.set(x, 0, z); } },
     navText: () => el.navText.textContent,
     boardTiles: () => [...root.querySelectorAll('.tile2d')].map((b) => ({ id: b.dataset.animal, target: b.classList.contains('target'), found: b.classList.contains('found'), left: b.style.left, top: b.style.top })),
     avatar2d: () => { const a = root.querySelector('#b2d-avatar'); return a ? { left: a.style.left, top: a.style.top } : null; },

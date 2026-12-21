@@ -1,7 +1,7 @@
 // 🐾 AI 동물 헌터 3D — 공통 헤더(🌐 7개국어 드롭다운 · 🏠 홈 · 📲 앱 설치) · 사용법 모달 · 푸터
-import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { openModal, closeModal, ICON_X } from '../core/ui.js?v=20261221-ctrl4';
-import { mountInstallButtons } from '../core/pwa.js?v=20261221-ctrl4';
+import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js?v=20261221-muse1';
+import { openModal, closeModal, ICON_X } from '../core/ui.js?v=20261221-muse1';
+import { mountInstallButtons } from '../core/pwa.js?v=20261221-muse1';
 
 export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 export const HUB_HOME = 'https://henry88587113-tech.github.io/playon-3d/#/';
@@ -23,7 +23,6 @@ export function header(active = 'home') {
     ['play', '#/play', `🌲 ${t('nav.play').replace(/^🌲\s*/, '')}`],
     ['dex', '#/dex', `📖 ${t('nav.dex').replace(/^📖\s*/, '')}`],
     ['history', '#/history', `📊 ${t('nav.history').replace(/^📊\s*/, '')}`],
-    ['admin', '#/admin', `⚙️ ${t('nav.admin').replace(/^⚙️\s*/, '')}`],
   ];
   return `
   <header class="topbar notranslate" translate="no">
@@ -77,7 +76,7 @@ export function openHowTo() {
 export function footer() {
   return `<footer class="site-foot notranslate" translate="no">
     <span>${esc(t('home.foot'))}</span>
-    <span>© 2026 AI ANIMAL HUNTER 3D · <a href="${HUB_HOME}">PLAY ON 3D</a></span>
+    <span>© 2026 AI ANIMAL HUNTER 3D · <a href="${HUB_HOME}">PLAY ON 3D</a> · <a class="foot-admin" href="#/admin" title="${esc(t('nav.admin'))}" aria-label="${esc(t('nav.admin'))}">🔒</a></span>
   </footer>`;
 }
 

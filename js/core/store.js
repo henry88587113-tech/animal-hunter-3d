@@ -1,7 +1,7 @@
 // 🐾 AI 동물 헌터 3D — 0원 영구 저장소 (localStorage)
 // · 도감(found) · 헷갈린 동물(confused) · 오늘 말한 문장 · 누적 놀이 시간 · 최근 기록(log)
 // · 새로고침 · 앱을 껐다 켜도 그대로 남습니다. 서버·로그인·결제 0원.
-import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl4';
+import { ANIMALS, ANIMAL_MAP, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-muse1';
 
 const KEY = 'ah_v1';
 const LANG_KEY = 'ah_learning_lang_v1';
@@ -98,14 +98,16 @@ export function recordFail(animalId) {
  * 동물 발견 → 도감 등록
  * @param {{animalId:string, lang:'ko'|'en', source:'voice'|'key'|'rescue', text?:string, tries?:number}} rec
  */
-export function recordFind({ animalId, lang = 'ko', source = 'key', text = '', tries = 1 }) {
+export function recordFind({ animalId, lang = 'ko', source = 'key', text = '', tries = 1, stars = 3 }) {
   const s = loadRecords();
   const t = nowIso();
   const day = ensureDay(s, todayKey());
   const prev = s.found[animalId];
+  const st = Math.max(1, Math.min(3, Number(stars) || 3));
   s.found[animalId] = {
     count: (prev && prev.count ? prev.count : 0) + 1,
-    stars: 3,
+    stars: st, // 이번에 받은 별 (1~3개) — 도감·상세 카드에 그대로 표시
+    bestStars: Math.max(st, (prev && prev.bestStars) || 0),
     firstAt: (prev && prev.firstAt) || t,
     lastAt: t,
   };
@@ -127,7 +129,7 @@ export function recordFind({ animalId, lang = 'ko', source = 'key', text = '', t
     s.totals.attempts += 1;
   }
   day.finds += 1;
-  s.log.push({ ts: t, animalId, lang, source, text: String(text || '').slice(0, 120), tries: Math.max(1, tries || 1) });
+  s.log.push({ ts: t, animalId, lang, source, text: String(text || '').slice(0, 120), tries: Math.max(1, tries || 1), stars: st });
   if (s.log.length > MAX_LOG) s.log = s.log.slice(-MAX_LOG);
   saveRecords(s);
   return s;

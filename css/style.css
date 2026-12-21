@@ -612,3 +612,30 @@ body.slow-mode .dock-bubble { font-size: 15px; }
   .cam-ctl { right: 8px; bottom: 76px; padding: 3px; gap: 3px; }
   .cam-ctl .cam-btn { width: 36px; height: 36px; font-size: 13.5px; }
 }
+
+/* ================= 20261221-muse1: 데스크톱·모바일 D패드 · 음성 모드 자판 대안 · 도감 실루엣 ================= */
+.kbd-pad { position: absolute; left: 10px; bottom: 10px; z-index: 12; display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 3px; padding: 5px; border-radius: 18px; background: rgba(8, 28, 16, .6); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); box-shadow: 0 5px 14px rgba(0, 0, 0, .26); opacity: .94; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kbd-pad .kp-btn { border: 0; border-radius: 11px; background: rgba(255, 255, 255, .16); color: #fff; font-size: 14px; font-weight: 900; display: grid; place-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.kbd-pad .kp-btn:hover { background: rgba(255, 255, 255, .28); }
+.kbd-pad .kp-btn.active { background: rgba(255, 207, 90, .68); color: #3d2500; }
+.kbd-pad .kp-up { grid-area: 1 / 2; } .kbd-pad .kp-left { grid-area: 2 / 1; } .kbd-pad .kp-right { grid-area: 2 / 3; } .kbd-pad .kp-down { grid-area: 3 / 2; }
+.kbd-pad .kp-mid { grid-area: 2 / 2; display: grid; place-items: center; font-size: 9.5px; font-weight: 900; color: #ffd766; background: rgba(255, 255, 255, .08); border-radius: 50%; }
+.play-page.is-2d .kbd-pad { display: none; }
+@media (max-width: 720px) {
+  .kbd-pad { left: 8px; bottom: 8px; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px); gap: 2px; padding: 4px; border-radius: 15px; }
+  .kbd-pad .kp-btn { border-radius: 9px; font-size: 12.5px; }
+  .kbd-pad .kp-mid { font-size: 8px; }
+}
+/* 음성 모드 자판 대안 */
+.voice-alt { max-width: 1080px; margin: 6px auto 0; }
+body.vmode-key .voice-alt { display: none; }
+.voice-alt-toggle { border: 1.5px dashed #9ccf86; background: #f4fbee; color: #35662a; border-radius: 999px; padding: 7px 14px; font-weight: 900; font-size: 12.5px; min-height: 36px; cursor: pointer; }
+.voice-alt-toggle:hover { background: #e6f6da; }
+.voice-alt-row { display: flex; gap: 6px; margin-top: 6px; }
+.voice-alt-row.hidden { display: none; }
+.voice-alt-row input { flex: 1 1 auto; min-width: 0; border: 2px solid #bfe0a8; border-radius: 16px; padding: 0 12px; font-size: 15px; font-weight: 800; background: #fff; min-height: 46px; color: var(--ink); }
+.voice-alt-row .btn { min-height: 46px; border-radius: 16px; padding: 0 14px; white-space: nowrap; font-size: 14px; }
+/* 도감 미발견 카드: 이모지 대신 회색 실루엣 */
+.dex-card.locked .dc-emoji { filter: brightness(0) opacity(.2); }
+.site-foot .foot-admin { font-size: 13px; opacity: .62; text-decoration: none; }
+.site-foot .foot-admin:hover { opacity: 1; }

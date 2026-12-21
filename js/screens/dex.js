@@ -1,10 +1,10 @@
 // 🐾 AI 동물 헌터 3D — 📖 내 동물 도감 (별 3개 카드 · 미발견 회색 카드 · 한/영 예문 듣기 [🔊])
-import { t, esc } from '../core/i18n.js?v=20261221-ctrl4';
-import { header, bindHeader, openHowTo, footer } from './common.js?v=20261221-ctrl4';
-import * as sfx from '../core/sfx.js?v=20261221-ctrl4';
-import { speak } from '../core/tts.js?v=20261221-ctrl4';
-import * as store from '../core/store.js?v=20261221-ctrl4';
-import { ANIMALS, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-ctrl4';
+import { t, esc } from '../core/i18n.js?v=20261221-muse1';
+import { header, bindHeader, openHowTo, footer } from './common.js?v=20261221-muse1';
+import * as sfx from '../core/sfx.js?v=20261221-muse1';
+import { speak } from '../core/tts.js?v=20261221-muse1';
+import * as store from '../core/store.js?v=20261221-muse1';
+import { ANIMALS, ZONES, TOTAL_ANIMALS } from '../data/animals.js?v=20261221-muse1';
 
 export function mountDex(root, { rerender } = {}) {
   const rec = store.loadRecords();
@@ -16,6 +16,7 @@ export function mountDex(root, { rerender } = {}) {
   const cards = ANIMALS.map((a) => {
     const f = rec.found[a.id];
     const isFound = !!f;
+    const st = f ? Math.max(1, Math.min(3, Number(f.bestStars || f.stars) || 3)) : 0;
     const confused = rec.confused[a.id] || 0;
     const zone = ZONES[a.zone];
     if (!isFound) {
@@ -36,7 +37,7 @@ export function mountDex(root, { rerender } = {}) {
           ${confused > 0 ? `<span class="dc-confused" title="${esc(t('dex.confusedTag'))}">🐾 ${esc(t('dex.confusedTag'))} ${confused}</span>` : ''}
         </div>
         <h3 class="dc-name">${esc(a.ko.name)} <small>${esc(a.en.name)}</small></h3>
-        <div class="dc-stars" aria-label="3/3">⭐⭐⭐</div>
+        <div class="dc-stars" aria-label="${esc(t('dex.starsAria', { n: st }))}">${'⭐'.repeat(st) + '☆'.repeat(3 - st)}</div>
         <p class="dc-desc">${esc(learningLang === 'en' ? a.en.desc : a.ko.desc)}</p>
         <div class="dc-echo ko ${learningLang === 'ko' ? 'main' : ''}">
           <span class="dc-flag">🇰🇷</span><b>${esc(a.ko.echo)}</b>

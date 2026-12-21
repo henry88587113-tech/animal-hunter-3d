@@ -1,9 +1,9 @@
 // 🐾 AI 동물 헌터 3D — 살아 숨 쉬는 3D 숲 (하늘 그라데이션 · 구름 · 햇살 · 연못 · 흐르는 냇물 · 흔들리는 나무 · 꽃밭 · 나비/꽃잎 파티클)
 // · 모든 것이 코드로 만든 절차적 3D (외부 모델·이미지 파일 0개 → 0원 · 빠른 로딩)
 // · 동물 16종은 animals3d.js 가 만들고, 이 파일이 숲속 실제 좌표·비행·헤엄·발견 축하를 담당합니다.
-import { THREE, canvasTex, std, makeLabelSprite } from './engine.js?v=20261221-ctrl4';
-import { ANIMALS, ANIMAL_MAP, POND, WORLD_RADIUS } from '../data/animals.js?v=20261221-ctrl4';
-import { buildAnimal } from './animals3d.js?v=20261221-ctrl4';
+import { THREE, canvasTex, std, makeLabelSprite } from './engine.js?v=20261221-muse1';
+import { ANIMALS, ANIMAL_MAP, POND, WORLD_RADIUS } from '../data/animals.js?v=20261221-muse1';
+import { buildAnimal } from './animals3d.js?v=20261221-muse1';
 
 export const SPAWN = { x: 0, z: 6 };
 
@@ -78,7 +78,8 @@ export function createForest(stage) {
     clouds.push({ sp, speed: 0.25 + rng() * 0.35 });
   }
 
-  // 먼 산 · 언덕
+  // 먼 산 · 언덕 (카메라 지형 높이 계산용으로 hillList 에도 기록)
+  const hillList = [];
   const hillMat1 = std('#7fb6a4', { rough: 1 , flat: true }); const hillMat2 = std('#6da58f', { rough: 1, flat: true });
   const hillGeo = new THREE.IcosahedronGeometry(1, 1);
   for (let i = 0; i < 14; i++) {
@@ -86,9 +87,22 @@ export function createForest(stage) {
     const rad = 64 + rng() * 18;
     const m = new THREE.Mesh(hillGeo, i % 2 ? hillMat1 : hillMat2);
     const r = 13 + rng() * 12;
-    m.scale.set(r * 1.5, r * 0.55, r * 1.2);
-    m.position.set(Math.cos(ang) * rad, -1.5, Math.sin(ang) * rad);
+    const rx = r * 1.5, ry = r * 0.55, rz = r * 1.2;
+    m.scale.set(rx, ry, rz);
+    const hx = Math.cos(ang) * rad; const hz = Math.sin(ang) * rad;
+    m.position.set(hx, -1.5, hz);
+    hillList.push({ x: hx, y: -1.5, z: hz, rx, ry, rz });
     scene.add(m);
+  }
+  // 지형(언덕) 높이: 카메라가 언덕 속으로 들어가지 않게 y 하한을 잡는 데 씁니다.
+  function terrainAt(x, z) {
+    let h = 0;
+    for (const hl of hillList) {
+      const dx = (x - hl.x) / hl.rx; const dz = (z - hl.z) / hl.rz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < 1) h = Math.max(h, hl.y + hl.ry * Math.sqrt(1 - d2));
+    }
+    return h;
   }
 
   // ================= 조명 =================
@@ -285,6 +299,7 @@ export function createForest(stage) {
   const coneGeo = new THREE.ConeGeometry(1, 1, 12);
   const swayers = [];
   const obstacles = []; // {x, z, r}
+  const camBlockers = []; // {x, z, r, y0, y1} — 카메라가 나무·덤불 속으로 들어가지 않게 (드래그해도 화면을 가리지 않게)
 
   function addBroadleaf(x, z, scale) {
     const g = new THREE.Group(); g.position.set(x, 0, z);
@@ -304,6 +319,7 @@ export function createForest(stage) {
     g.userData.sway = { node: crown, phase: rng() * 6.28, amt: 0.035 + rng() * 0.02 };
     swayers.push(g);
     scene.add(g); obstacles.push({ x, z, r: 0.75 * scale });
+    camBlockers.push({ x, z, r: 2.75 * scale, y0: Math.max(0.4, 0.9 * scale), y1: h + 0.85 * scale + 2.4 * scale, g });
     return g;
   }
   function addPine(x, z, scale) {
@@ -321,6 +337,7 @@ export function createForest(stage) {
     g.userData.sway = { node: crown, phase: rng() * 6.28, amt: 0.028 + rng() * 0.015 };
     swayers.push(g);
     scene.add(g); obstacles.push({ x, z, r: 0.7 * scale });
+    camBlockers.push({ x, z, r: 1.65 * scale, y0: h, y1: h + 3.35 * scale, g });
     return g;
   }
 
@@ -460,6 +477,8 @@ export function createForest(stage) {
   }
 
   // ================= 동물 16종 =================
+  // 비율 정상화: 강아지·고양이·나비 등 작은 동물이 아바타만큼 커 보이지 않게 실제 크기 비율로 조정
+  const ANIMAL_SCALE = { rabbit: 0.82, squirrel: 0.85, fox: 0.9, deer: 0.95, bear: 1.0, bluebird: 1.0, redbird: 1.0, owl: 0.9, butterfly: 0.42, duck: 0.85, frog: 0.85, turtle: 0.85, goldfish: 0.9, dog: 0.62, cat: 0.68, sheep: 0.82 };
   const animals = {};
   ANIMALS.forEach((def, idx) => {
     const built = buildAnimal(def.id);
@@ -468,8 +487,10 @@ export function createForest(stage) {
     g.userData.animalId = def.id;
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
     const baseY = PERCH[def.id] || (def.spot.y ?? 0);
+    const ascale = ANIMAL_SCALE[def.id] || 1;
     g.position.set(def.spot.x, baseY, def.spot.z);
     g.rotation.y = def.face || 0;
+    g.scale.setScalar(ascale);
     scene.add(g);
 
     // 바닥 반짝 링 (현재 미션 동물 표시)
@@ -499,6 +520,7 @@ export function createForest(stage) {
     const foundLabel = makeLabelSprite(`${def.ko.name} · ${def.en.name}`, { bg: 'rgba(255,255,255,0.95)', color: '#29521f', border: '#7bd06a', fontSize: 46, scale: 1.05 });
     const labelY = def.id === 'deer' ? 2.55 : def.id === 'bear' ? 2.3 : def.id === 'owl' ? 1.6 : def.id === 'butterfly' ? 0.9 : (def.fly ? 0.85 : 1.65);
     foundLabel.position.set(0, labelY, 0);
+    foundLabel.scale.multiplyScalar(1 / ascale); // 라벨은 동물 크기와 상관없이 원래 크기로
     foundLabel.visible = false;
     g.add(foundLabel);
 
@@ -607,17 +629,47 @@ export function createForest(stage) {
   }
 
   // ================= 카메라 (3인칭 추적 + 드래그 회전) =================
+  // 지형 높이 기준 카메라 y 하한 클램프 — 드래그해도 언덕 속으로 들어가 화면을 가리지 않아요.
+  const CAM_MIN_DIST = 6.5, CAM_MAX_DIST = 15, CAM_CLEARANCE = 1.5;
   const cam = { yaw: 0, dist: 10.5, height: 6.0, target: new THREE.Vector3(SPAWN.x, 1.5, SPAWN.z) };
   let avatarRef = null;
   function setAvatar(av) { avatarRef = av; }
+  // 카메라 시선(아바타 → 카메라)을 가리는 나무는 잠시 숨겨서 화면이 가려지지 않게 해요 (심즈처럼)
+  const _camRayV = new THREE.Vector3();
+  function updateOccluders() {
+    const tx = cam.target.x; const ty = cam.target.y; const tz = cam.target.z;
+    const vx = camera.position.x - tx; const vy = camera.position.y - ty; const vz = camera.position.z - tz;
+    const len2 = vx * vx + vy * vy + vz * vz || 1;
+    for (const bk of camBlockers) {
+      if (!bk.g) continue;
+      const dx = bk.x - tx; const dy = (bk.y0 + bk.y1) * 0.5 - ty; const dz = bk.z - tz;
+      let tt = (dx * vx + dy * vy + dz * vz) / len2;
+      tt = Math.max(0.04, Math.min(0.96, tt));
+      const px = tx + vx * tt; const py = ty + vy * tt; const pz = tz + vz * tt;
+      const inY = py > bk.y0 - 0.35 && py < bk.y1 + 0.45;
+      const dd = Math.hypot(px - bk.x, pz - bk.z);
+      // 아바타 바로 뒤에 붙어 있는 나무는 숨기지 않아요 (아바타가 나무 옆에 서 있어도 보이게)
+      const blocking = inY && dd < bk.r * 0.95;
+      if (bk.g.visible === blocking) bk.g.visible = !blocking;
+    }
+  }
   function updateCamera(dt) {
     const p = avatarRef ? avatarRef.position : { x: SPAWN.x, y: 0, z: SPAWN.z };
-    const desired = new THREE.Vector3(p.x + Math.sin(cam.yaw) * cam.dist, cam.height, p.z + Math.cos(cam.yaw) * cam.dist);
+    const dist = Math.max(CAM_MIN_DIST, Math.min(CAM_MAX_DIST, cam.dist));
+    const ty = 1.55;
+    const cx = p.x + Math.sin(cam.yaw) * dist;
+    const cz = p.z + Math.cos(cam.yaw) * dist;
+    const groundAtDesired = terrainAt(cx, cz);
+    const desired = new THREE.Vector3(cx, Math.max(cam.height, groundAtDesired + CAM_CLEARANCE + 0.9), cz);
     camera.position.lerp(desired, 1 - Math.exp(-dt * 3.2));
-    cam.target.lerp(new THREE.Vector3(p.x, 1.55, p.z), 1 - Math.exp(-dt * 4.5));
+    // 지형(언덕) 높이 기준 y 하한 클램프 — 보간 중에도 언덕 속으로 절대 들어가지 않아요
+    const floorY = Math.max(1.8, terrainAt(camera.position.x, camera.position.z) + CAM_CLEARANCE);
+    if (camera.position.y < floorY) camera.position.y = floorY;
+    cam.target.lerp(new THREE.Vector3(p.x, ty, p.z), 1 - Math.exp(-dt * 4.5));
     camera.lookAt(cam.target);
+    updateOccluders();
   }
-  camera.position.set(SPAWN.x, cam.height, SPAWN.z + cam.dist);
+  camera.position.set(SPAWN.x, Math.max(cam.height, terrainAt(SPAWN.x, SPAWN.z + cam.dist) + CAM_CLEARANCE + 0.9), SPAWN.z + cam.dist);
   camera.lookAt(SPAWN.x, 1.55, SPAWN.z);
 
   // ================= 메인 업데이트 =================
@@ -793,5 +845,16 @@ export function createForest(stage) {
   }
   function dispose() { timers.forEach((t) => clearTimeout(t)); }
 
-  return { animals, setTarget, setFound, celebrate, burst, pulseRing, setAvatar, cam, update, dispose, SPAWN, obstacles, guideArrow };
+  return { animals, setTarget, setFound, celebrate, burst, pulseRing, setAvatar, cam, update, dispose, SPAWN, obstacles, guideArrow,
+    terrainAt: (x, z) => +terrainAt(x, z).toFixed(3),
+    cameraInfo: () => ({
+      x: +camera.position.x.toFixed(3), y: +camera.position.y.toFixed(3), z: +camera.position.z.toFixed(3),
+      terrain: +terrainAt(camera.position.x, camera.position.z).toFixed(3),
+      terrainDesired: +terrainAt(camera.position.x + Math.sin(cam.yaw) * Math.max(CAM_MIN_DIST, Math.min(CAM_MAX_DIST, cam.dist)), camera.position.z + Math.cos(cam.yaw) * Math.max(CAM_MIN_DIST, Math.min(CAM_MAX_DIST, cam.dist))).toFixed(3),
+      clearance: +(camera.position.y - terrainAt(camera.position.x, camera.position.z)).toFixed(3),
+      dist3d: +Math.hypot(camera.position.x - cam.target.x, camera.position.y - cam.target.y, camera.position.z - cam.target.z).toFixed(3),
+      distSetting: cam.dist, yaw: cam.yaw,
+      blockers: camBlockers.length,
+    }),
+  };
 }

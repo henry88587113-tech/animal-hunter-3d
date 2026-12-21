@@ -1,5 +1,5 @@
 // 🐾 AI 동물 헌터 3D — 3D 탐험가 아바타 (사파리 모자 · 조끼 · 배낭 · 걷기/듣기/인사/발견 축하)
-import { THREE } from './engine.js?v=20261221-ctrl4';
+import { THREE } from './engine.js?v=20261221-muse1';
 
 const SKIN = '#f5cba7';
 const HAIR = '#2b1d16';
